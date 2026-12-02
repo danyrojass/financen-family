@@ -56,6 +56,7 @@ Si una tarea figure en **Pendiente**, no darla por cerrada hasta verificarla con
   - Anclas al cierre del 29/11/2026 (`balanceAsOf = 2026-11-30T02:59:59.999Z`), iniciales recalculados para que el saldo actual quede igual al informado: Itaú G. 1.000.000, Ontop USD 11,76, Takenos USD 0,00, Sudameris G. 696, Efectivo G. 150.000.
   - Ajustes confirmados de disponible: Mastercard Sudameris G. 293.412 (+G. 387.224), Visa Cooperativa Ypacaraí G. 679.598 (−G. 8.649), Caja Mutual G. 5.000.000 (sin cambio).
   - Gasto duplicado `eef33b35-246a-452a-b834-1298319fa395` ("Cuevas Hermanos - Cuota", G. 1.767.000 del 01/12) dado de baja lógica: era el mismo pago del préstamo Vehículo.
+  - BNF anclado a G. 0 con `scripts/reconcile-bnf-2026-12-02.cjs` (el saldo ya se había transferido a Itaú); Itaú se mantiene en G. 1.000.000.
 - Verificación contra Firestore: los 5 saldos y las 3 tarjetas coinciden; **0 conciliaciones abiertas**; 8 borradores de débito automático sin tocar (impactan al confirmarlos porque son posteriores al ancla).
 - `npm run typecheck` ✅, `npm test` 46/46 ✅, `npm run build` ✅.
 
