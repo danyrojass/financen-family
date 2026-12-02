@@ -1,6 +1,6 @@
 # Bitácora de conciliación y acceso (financen-family)
 
-Última actualización: 2026-11-18.
+Última actualización: 2026-12-02.
 
 Este archivo es el registro persistente de lo que ya se hizo y lo que queda pendiente.
 Si una tarea figure en **Pendiente**, no darla por cerrada hasta verificarla contra Firestore.
@@ -48,6 +48,16 @@ Si una tarea figure en **Pendiente**, no darla por cerrada hasta verificarla con
 - Reglas de `reconciliationItems` agregadas, compiladas y desplegadas (`npm run deploy:rules` equivalente).
 - Refuerzo de vehículo G. 8.400.000 ya existe como `pending` del 01/12/2026. No crear otro.
 - Usuario decidió **no** cambiar tema claro/oscuro.
+
+### Conciliación del 02/12/2026 y KPI "Obligaciones del mes"
+
+- Nuevo KPI de dashboard **Obligaciones del mes**: cuotas de préstamos (`kind = 'loan'`, incluye vencidas) + deuda total de tarjetas activas cuyo vencimiento cae en el mes seleccionado. Muestra el detalle Préstamos / Tarjetas. Se mantienen los KPI existentes de tarjetas y préstamos.
+- `scripts/reconcile-2026-12-02.cjs` aplicado con `--apply`:
+  - Anclas al cierre del 29/11/2026 (`balanceAsOf = 2026-11-30T02:59:59.999Z`), iniciales recalculados para que el saldo actual quede igual al informado: Itaú G. 1.000.000, Ontop USD 11,76, Takenos USD 0,00, Sudameris G. 696, Efectivo G. 150.000.
+  - Ajustes confirmados de disponible: Mastercard Sudameris G. 293.412 (+G. 387.224), Visa Cooperativa Ypacaraí G. 679.598 (−G. 8.649), Caja Mutual G. 5.000.000 (sin cambio).
+  - Gasto duplicado `eef33b35-246a-452a-b834-1298319fa395` ("Cuevas Hermanos - Cuota", G. 1.767.000 del 01/12) dado de baja lógica: era el mismo pago del préstamo Vehículo.
+- Verificación contra Firestore: los 5 saldos y las 3 tarjetas coinciden; **0 conciliaciones abiertas**; 8 borradores de débito automático sin tocar (impactan al confirmarlos porque son posteriores al ancla).
+- `npm run typecheck` ✅, `npm test` 46/46 ✅, `npm run build` ✅.
 
 ### Decisión del 18/11/2026: pausa de monetización
 

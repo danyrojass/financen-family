@@ -11,6 +11,7 @@ import {
   Mic,
   PiggyBank,
   Plus,
+  Receipt,
   ShieldAlert,
   Sparkles,
   TrendingDown,
@@ -41,6 +42,7 @@ import {
   computeCategoryBreakdown,
   computeLoanStates,
   computeMonthSummary,
+  computeMonthlyObligations,
   computeMonthlySeries,
   computeTotalCardDebtBase,
   computeUpcoming,
@@ -179,6 +181,10 @@ export function DashboardPage() {
         return total + converted
       }, 0),
     [ctx, loanStates],
+  )
+  const obligations = React.useMemo(
+    () => computeMonthlyObligations(loanStates, cardStates, ctx, range),
+    [cardStates, ctx, loanStates, range],
   )
 
   const categoryBreakdown = React.useMemo(
@@ -483,6 +489,18 @@ export function DashboardPage() {
           icon={<Landmark />}
           tone={loanDebt > 0 ? 'warning' : 'muted'}
           hint="Capital pendiente"
+        />
+        <StatCard
+          label="Obligaciones del mes"
+          value={formatMoney(obligations.totalMinor, ctx.baseCurrency)}
+          icon={<Receipt />}
+          tone={obligations.totalMinor > 0 ? 'warning' : 'muted'}
+          hint={
+            <span className="flex flex-col gap-0.5">
+              <span>Préstamos {formatMoney(obligations.loansMinor, ctx.baseCurrency)}</span>
+              <span>Tarjetas {formatMoney(obligations.cardsMinor, ctx.baseCurrency)}</span>
+            </span>
+          }
         />
         <StatCard
           label="Compromisos"

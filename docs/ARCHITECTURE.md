@@ -314,6 +314,15 @@ Los gastos con tarjeta cuentan como gasto en el mes en que se registran, aunque 
 
 Se ordenan por fecha y se marcan como vencidos si corresponde.
 
+### 5.8 Obligaciones del mes
+
+`computeMonthlyObligations` responde "cuánto hay que desembolsar este mes" combinando:
+
+- cuotas de préstamos (`kind = 'loan'`) cuyo próximo vencimiento cae hasta fin del mes seleccionado, incluidas las vencidas;
+- deuda de tarjetas activas cuyo día de vencimiento cae en el mes seleccionado.
+
+No incluye compromisos ni gastos recurrentes (esos se reflejan en `computeUpcoming` y en el KPI "Compromisos"). Los importes se convierten a moneda base; si falta una cotización, esa parte suma 0.
+
 ---
 
 ## 6. Seguridad y multi-tenancy

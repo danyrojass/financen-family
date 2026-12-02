@@ -9,6 +9,7 @@ import {
   computeLoanStates,
   computeLiquidity,
   computeMonthSummary,
+  computeMonthlyObligations,
   computeMonthlySeries,
   computeUpcoming,
   nextOccurrence,
@@ -231,6 +232,85 @@ describe('prestamos', () => {
     expect(states[0]?.outstandingMinor).toBe(9_550_000)
     expect(states[0]?.installmentsPaid).toBe(1)
     expect(states[0]?.nextDueDate?.getMonth()).toBe(1) // febrero
+  })
+})
+
+describe('obligaciones del mes', () => {
+  const range = { from: new Date(2026, 10, 1), to: new Date(2026, 10, 30, 23, 59, 59, 999) }
+
+  function makeLoan(overrides: Partial<Loan> = {}): Loan {
+    return {
+      id: 'loan-1',
+      kind: 'loan',
+      name: 'Préstamo auto',
+      institution: 'Banco',
+      originalPrincipalMinor: 10_000_000,
+      interestRate: 12,
+      installmentAmountMinor: 500_000,
+      installmentsTotal: 24,
+      firstDueDate: new Date(2026, 10, 15),
+      currency: 'PYG',
+      accountId: 'bank',
+      categoryId: null,
+      isActive: true,
+      notes: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      updatedBy: 'user-1',
+      ...overrides,
+    }
+  }
+
+  it('suma la cuota del prestamo y el saldo de la tarjeta que vencen en el mes', () => {
+    const loan = makeLoan()
+    const card = makeCard({ id: 'visa', dueDay: 5, closingDay: 25 })
+    const purchase = makeTransaction({ type: 'expense', cardId: 'visa', amountMinor: 300_000 })
+
+    const obligations = computeMonthlyObligations(
+      computeLoanStates([loan], []),
+      computeCardStates([card], [purchase]),
+      ctx,
+      range,
+    )
+
+    expect(obligations.loansMinor).toBe(500_000)
+    expect(obligations.cardsMinor).toBe(300_000)
+    expect(obligations.totalMinor).toBe(800_000)
+  })
+
+  it('no cuenta prestamos que vencen despues del mes ni tarjetas sin deuda', () => {
+    const loan = makeLoan({ firstDueDate: new Date(2026, 11, 15) })
+    const card = makeCard({ id: 'visa' })
+
+    const obligations = computeMonthlyObligations(
+      computeLoanStates([loan], []),
+      computeCardStates([card], []),
+      ctx,
+      range,
+    )
+
+    expect(obligations.totalMinor).toBe(0)
+  })
+
+  it('convierte la deuda de una tarjeta en otra moneda a la moneda base', () => {
+    const card = makeCard({ id: 'visa', currency: 'USD' })
+    const purchase = makeTransaction({
+      type: 'expense',
+      cardId: 'visa',
+      amountMinor: 30_000,
+      currency: 'USD',
+      baseAmountMinor: 2_250_000,
+      fxRate: 7500,
+    })
+
+    const obligations = computeMonthlyObligations(
+      [],
+      computeCardStates([card], [purchase]),
+      ctx,
+      range,
+    )
+
+    expect(obligations.cardsMinor).toBe(2_250_000)
   })
 })
 

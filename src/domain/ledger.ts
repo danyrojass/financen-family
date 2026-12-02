@@ -267,6 +267,62 @@ export function computeTotalCardDebtBase(states: CardState[], ctx: LedgerContext
   )
 }
 
+/** Fecha de vencimiento de la tarjeta dentro del mes de referencia. */
+export function cardDueDateInMonth(card: Card, reference: Date): Date {
+  const dueDay = Math.min(Math.max(card.dueDay, 1), 31)
+  const lastDay = new Date(reference.getFullYear(), reference.getMonth() + 1, 0).getDate()
+  return new Date(reference.getFullYear(), reference.getMonth(), Math.min(dueDay, lastDay))
+}
+
+export interface MonthlyObligations {
+  /** Cuotas de prestamos que vencen hasta fin de mes (incluye vencidas). */
+  loansMinor: number
+  /** Deuda de tarjetas cuyo vencimiento cae en el mes. */
+  cardsMinor: number
+  totalMinor: number
+}
+
+/**
+ * Obligaciones del mes: lo que hay que desembolsar por prestamos y tarjetas.
+ * No incluye compromisos ni gastos recurrentes (esos viven en `computeUpcoming`).
+ */
+export function computeMonthlyObligations(
+  loanStates: LoanState[],
+  cardStates: CardState[],
+  ctx: LedgerContext,
+  range: { from: Date; to: Date },
+): MonthlyObligations {
+  const toBase = (amountMinor: number, currency: CurrencyCode) =>
+    currency === ctx.baseCurrency
+      ? amountMinor
+      : convertMinor(amountMinor, currency, ctx.baseCurrency, ctx.fxRates, ctx.baseCurrency) ?? 0
+  const monthEnd = endOfDay(range.to)
+
+  const loansMinor = sumMinor(
+    loanStates
+      .filter(
+        (state) =>
+          state.loan.isActive &&
+          state.loan.kind === 'loan' &&
+          state.nextDueDate != null &&
+          state.nextDueDate <= monthEnd,
+      )
+      .map((state) => toBase(state.loan.installmentAmountMinor, state.loan.currency)),
+  )
+
+  const cardsMinor = sumMinor(
+    cardStates
+      .filter((state) => {
+        if (!state.card.isActive || state.debtMinor <= 0) return false
+        const dueDate = cardDueDateInMonth(state.card, range.from)
+        return dueDate >= range.from && dueDate <= monthEnd
+      })
+      .map((state) => toBase(state.debtMinor, state.card.currency)),
+  )
+
+  return { loansMinor, cardsMinor, totalMinor: loansMinor + cardsMinor }
+}
+
 /** Periodo de resumen de una tarjeta segun dia de cierre. */
 export function cardStatementRange(card: Card, reference = new Date()): CardStatement {
   const closingDay = Math.min(Math.max(card.closingDay, 1), 31)
