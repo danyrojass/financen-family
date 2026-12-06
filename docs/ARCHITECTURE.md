@@ -504,6 +504,7 @@ generateDueRecurringDrafts()
 - Se ejecuta una vez por día y por hogar (clave en memoria `householdId:YYYY-MM-DD`).
 - Solo procesa reglas activas con `autoGenerate = true` y `nextRunAt <= ahora`.
 - Crea un borrador por regla vencida (no uno por cada ciclo omitido).
+- El ID del borrador es determinista (`rc_<regla>_<fecha>`): si dos pestañas o dispositivos generan a la vez, escriben el mismo documento y no se duplican los pendientes.
 - Avanza `nextRunAt` con `nextOccurrence` hasta quedar en el futuro.
 - Nunca confirma, nunca paga y nunca modifica saldos por sí solo.
 - El usuario confirma o descarta el borrador en Movimientos.

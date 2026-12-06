@@ -107,6 +107,10 @@ function toTransactionInput(rule: RecurringRule, runAt: Date): TransactionInput 
  * Genera borradores PENDIENTES de las reglas vencidas. Nunca registra el pago
  * como confirmado: la persona debe confirmarlo. Avanza nextRunAt para no
  * duplicar el borrador en la proxima apertura.
+ *
+ * El ID del borrador es determinista (`rc_<regla>_<fecha>`): si dos pestañas o
+ * dispositivos abren la app a la vez (o uno esta offline), ambos escriben el
+ * mismo documento y no se duplican los pendientes.
  */
 export async function generateDueRecurringDrafts(params: {
   householdId: string
@@ -126,8 +130,15 @@ export async function generateDueRecurringDrafts(params: {
     if (rule.nextRunAt.getTime() > now.getTime()) continue
 
     const docs = buildTransactionDocs(toTransactionInput(rule, rule.nextRunAt), ctx, actor, householdId)
-    for (const payload of docs) {
-      const txRef = doc(collection(db, 'households', householdId, 'transactions'))
+    docs.forEach((payload, index) => {
+      const runAt = (payload.date as Timestamp).toDate()
+      const txRef = doc(
+        db,
+        'households',
+        householdId,
+        'transactions',
+        recurringDraftId(rule.id, runAt, index),
+      )
       batch.set(txRef, payload)
       batch.set(doc(collection(txRef, 'audit')), {
         action: 'created',
@@ -138,7 +149,7 @@ export async function generateDueRecurringDrafts(params: {
         changes: null,
       })
       created += 1
-    }
+    })
 
     let next = nextOccurrence(rule.nextRunAt, rule.frequency, rule.intervalDays)
     let guard = 0
@@ -156,4 +167,12 @@ export async function generateDueRecurringDrafts(params: {
 
   if (created > 0) await batch.commit()
   return created
+}
+
+/** ID estable por regla y fecha de ejecucion (evita duplicados por concurrencia). */
+function recurringDraftId(ruleId: string, runAt: Date, index: number): string {
+  const year = runAt.getFullYear()
+  const month = String(runAt.getMonth() + 1).padStart(2, '0')
+  const day = String(runAt.getDate()).padStart(2, '0')
+  return `rc_${ruleId}_${year}${month}${day}${index > 0 ? `_${index}` : ''}`
 }

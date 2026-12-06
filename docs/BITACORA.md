@@ -60,6 +60,14 @@ Si una tarea figure en **Pendiente**, no darla por cerrada hasta verificarla con
 - Verificación contra Firestore: los 5 saldos y las 3 tarjetas coinciden; **0 conciliaciones abiertas**; 8 borradores de débito automático sin tocar (impactan al confirmarlos porque son posteriores al ancla).
 - `npm run typecheck` ✅, `npm test` 46/46 ✅, `npm run build` ✅.
 
+### Duplicados de borradores recurrentes (06/12/2026)
+
+- Causa: dos pestañas/dispositivos generaron los borradores a la vez; el ID era aleatorio y no había control de concurrencia (también podía pasar con una sesión offline usando caché).
+- Fix: `generateDueRecurringDrafts` usa ID determinista `rc_<regla>_<fecha>`; así dos ejecuciones simultáneas escriben el mismo documento.
+- Limpieza: `scripts/dedupe-pending-2026-12-06.cjs` (`--apply`) dio de baja lógica 6 duplicados y conservó el borrador creado primero en cada grupo (Seguro médico, Personal/Núcleo, Alquiler, Salario Ontop, Aporte jubilación, Club Olimpia). Pendientes: 15 → 9.
+- `nextRunAt` de las 15 reglas quedó en el futuro (próximo: Gimnasio 13/12).
+- `npm run typecheck` ✅, `npm test` 46/46 ✅, `npm run build` ✅.
+
 ### Decisión del 18/11/2026: pausa de monetización
 
 - El usuario informó que ya corrigió los valores de sus cuentas y que todo está justificado. No se verificó Firestore en esta sesión: los ítems de conciliación listados abajo siguen registrados como `open` hasta su confirmación con evidencia.
