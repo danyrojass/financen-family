@@ -232,10 +232,39 @@ export function TransactionFormDialog({
 
   const selectedAccount = activeAccounts.find((account) => account.id === form.accountId)
   const selectedToAccount = activeAccounts.find((account) => account.id === form.toAccountId)
+  const selectedCard = activeCards.find((card) => card.id === form.cardId)
   const selectedLoan = activeLoans.find((loan) => loan.id === form.loanId)
   const crossCurrency =
     Boolean(selectedAccount && selectedToAccount) &&
     selectedAccount?.currency !== selectedToAccount?.currency
+
+  // La moneda del importe la define la cuenta/tarjeta de origen: un movimiento
+  // no puede salir en una moneda distinta a la del saldo que afecta.
+  const amountSourceCurrency =
+    form.type === 'loan_payment'
+      ? selectedLoan?.currency
+      : form.type === 'withdrawal'
+        ? selectedCard?.currency
+        : form.type === 'card_payment'
+          ? selectedAccount?.currency
+          : form.type === 'expense'
+            ? expenseSource === 'card'
+              ? selectedCard?.currency
+              : selectedAccount?.currency
+            : form.type === 'adjustment'
+              ? form.cardId
+                ? selectedCard?.currency
+                : selectedAccount?.currency
+              : selectedAccount?.currency
+
+  React.useEffect(() => {
+    if (isEdit || !amountSourceCurrency) return
+    setForm((current) =>
+      current.currency === amountSourceCurrency
+        ? current
+        : { ...current, currency: amountSourceCurrency },
+    )
+  }, [amountSourceCurrency, isEdit])
 
   const amountMinor = parseAmountToMinor(form.amount, form.currency)
   const principalMinor = form.principal ? parseAmountToMinor(form.principal, form.currency) : null
@@ -481,7 +510,7 @@ export function TransactionFormDialog({
               className="w-24 shrink-0"
               value={form.currency}
               onChange={(event) => set('currency', event.target.value as CurrencyCode)}
-              disabled={isEdit}
+              disabled={isEdit || Boolean(amountSourceCurrency)}
             >
               {CURRENCY_CODES.map((code) => (
                 <option key={code} value={code}>
@@ -493,6 +522,9 @@ export function TransactionFormDialog({
           <FieldError>
             {form.amount.length > 0 && amountMinor == null ? 'El importe no es válido.' : null}
           </FieldError>
+          {!isEdit && amountSourceCurrency ? (
+            <FieldHint>La moneda la define la cuenta o tarjeta de origen.</FieldHint>
+          ) : null}
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">

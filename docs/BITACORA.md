@@ -68,6 +68,13 @@ Si una tarea figure en **Pendiente**, no darla por cerrada hasta verificarla con
 - `nextRunAt` de las 15 reglas quedó en el futuro (próximo: Gimnasio 13/12).
 - `npm run typecheck` ✅, `npm test` 46/46 ✅, `npm run build` ✅.
 
+### Takenos en cero y transferencia a Itaú (08/12/2026)
+
+- La transferencia "Takenos -> Itaú" (07/12) se había cargado como PYG 18.102.316 con cuenta de origen USD Takenos, dejando el saldo en -USD 177.916,47.
+- `scripts/fix-takenos-transfer-2026-12-08.cjs` (`--apply`) corrigió el movimiento: origen USD 3.106,69 (todo el saldo), acreditado en Itaú G. 18.102.316. Takenos queda en USD 0 e Itaú en G. 19.316.124 (sin cambios respecto del acreditado).
+- Causa raíz: el formulario permitía elegir una moneda distinta a la de la cuenta/tarjeta de origen. Ahora la moneda se fija según el origen y el selector queda bloqueado.
+- `npm run typecheck` ✅, `npm test` 46/46 ✅, `npm run build` ✅.
+
 ### Decisión del 18/11/2026: pausa de monetización
 
 - El usuario informó que ya corrigió los valores de sus cuentas y que todo está justificado. No se verificó Firestore en esta sesión: los ítems de conciliación listados abajo siguen registrados como `open` hasta su confirmación con evidencia.

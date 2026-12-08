@@ -385,6 +385,8 @@ Campos relevantes:
 - `recurringId` cuando el borrador proviene de una regla.
 - `installmentPlanId`, `installmentIndex`, `installmentCount` para cuotas.
 
+La moneda del importe la define la cuenta o tarjeta de origen: el formulario fija el selector a esa moneda (no editable) para que un movimiento no afecte un saldo en otra moneda. En transferencias entre monedas, `amountMinor` va en la moneda de origen y `toAmountMinor` en la de destino.
+
 ### 7.2 Edición
 
 La UI permite editar:
