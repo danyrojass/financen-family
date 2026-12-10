@@ -87,6 +87,10 @@ Si una tarea figure en **Pendiente**, no darla por cerrada hasta verificarla con
   - Takenos: ajuste de conciliación de **USD 99,13** (saldo no registrado) y transferencia Takenos → Itaú de **G. 603.616** del 10/12 (comp. 6617213). Takenos queda en **USD 0**.
 - Verificación contra Firestore: Itaú **G. 747.431** ✅ (coincide con el cierre del 10/12), Takenos **USD 0** ✅, **0 conciliaciones abiertas**, 7 borradores recurrentes pendientes (impactan al confirmarse).
 - Supuestos documentados: la transferencia SPI de G. 2.800.000 del 09/12 se asumió como pago de la cuota del préstamo Cooperativa Ypacaraí (G. 2.626.404 de capital + G. 173.596 de interés). Las transferencias sin destinatario identificado quedaron como gasto/ingreso sin categoría con el número de comprobante en las notas.
+- `scripts/dedupe-card-seguros-2026-12-10.cjs` (`--apply`) dio de baja lógica dos borradores de seguro que duplicaban cargos ya confirmados y que, al confirmarse, contaban el seguro dos veces en la deuda de la tarjeta:
+  - Seguro médico G. 1.312.900 (Visa Cooperativa), borrador del 01/12; cargo real confirmado el 10/12.
+  - Seguro TC Sudameris G. 9.265, borrador del 30/11 (huérfano: su regla ya no existe); cargo real confirmado el 01/12.
+- Recordatorio de modelo: la deuda de tarjeta es un saldo corriente (cargos − pagos). Los pagos parciales se descuentan normalmente y no hace falta pagar dos veces el total del resumen; sí importa cubrir el mínimo y, para no pagar interés, el total del resumen antes del vencimiento. La deuda que muestra la app incluye cuotas futuras (Sudameris: G. 716.339 al 10/12), por lo que su "disponible" queda por debajo del real.
 - `npm run typecheck` ✅, `npm test` 46/46 ✅, `npm run build` ✅.
 
 ### Decisión del 18/11/2026: pausa de monetización
