@@ -1,6 +1,6 @@
 # Bitácora de conciliación y acceso (financen-family)
 
-Última actualización: 2026-12-02.
+Última actualización: 2026-12-10.
 
 Este archivo es el registro persistente de lo que ya se hizo y lo que queda pendiente.
 Si una tarea figure en **Pendiente**, no darla por cerrada hasta verificarla contra Firestore.
@@ -73,6 +73,20 @@ Si una tarea figure en **Pendiente**, no darla por cerrada hasta verificarla con
 - La transferencia "Takenos -> Itaú" (07/12) se había cargado como PYG 18.102.316 con cuenta de origen USD Takenos, dejando el saldo en -USD 177.916,47.
 - `scripts/fix-takenos-transfer-2026-12-08.cjs` (`--apply`) corrigió el movimiento: origen USD 3.106,69 (todo el saldo), acreditado en Itaú G. 18.102.316. Takenos queda en USD 0 e Itaú en G. 19.316.124 (sin cambios respecto del acreditado).
 - Causa raíz: el formulario permitía elegir una moneda distinta a la de la cuenta/tarjeta de origen. Ahora la moneda se fija según el origen y el selector queda bloqueado.
+- `npm run typecheck` ✅, `npm test` 46/46 ✅, `npm run build` ✅.
+
+### Conciliación de Itaú contra extracto y Takenos en cero (10/12/2026)
+
+- Fuente de verdad: extracto de Itaú del usuario. Saldo al cierre de noviembre G. 445.444; saldo al cierre del 10/12 **G. 747.431**.
+- `scripts/reconcile-2026-12-10.cjs` (`--apply`, 42 operaciones, idempotente: segunda pasada 0 escrituras):
+  - Ancla de Itaú corregida de G. 429.844 a **G. 445.444** (cierre real de noviembre, `balanceAsOf` sin cambios en el fin del 29/11 local).
+  - Fechas/importes corregidos según comprobantes: cuota de seguro del préstamo (01/12), cuota del vehículo Cuevas Hermanos **G. 1.767.600** (02/12), pago Itaú Refacciones del 02/12 reasignado a "Entrega inicial vehículo", y los movimientos del 07-10/12 pasados al **09/12** (transferencia Takenos G. 18.102.316, ingreso G. 1.323.500, pagos de préstamo G. 3.504.309 y G. 1.005.992, pagos de tarjeta G. 1.500.000 ×2).
+  - Intereses separados en los pagos de préstamo: Vivienda capital G. 3.465.453 + interés G. 38.856; Refacciones capital G. 979.887 + interés G. 26.105; Cooperativa Ypacaraí capital G. 2.626.404 + interés G. 173.596.
+  - Movimientos que faltaban y se crearon: ahorro programado G. 700.000 a `acc_ahorro_sudameris` (02/12), Personal Pay G. 15.000 (02/12), transferencias SPI/Internet Banking 03-09/12 por G. 65.000, G. 53.000, G. 30.000, G. 100.000 y G. 20.000, e ingreso G. 100.000 del 09/12.
+  - Borrador pendiente duplicado del refuerzo anual del vehículo (G. 8.400.000) dado de baja lógica; el gasto confirmado del 09/12 coincide con el débito del extracto.
+  - Takenos: ajuste de conciliación de **USD 99,13** (saldo no registrado) y transferencia Takenos → Itaú de **G. 603.616** del 10/12 (comp. 6617213). Takenos queda en **USD 0**.
+- Verificación contra Firestore: Itaú **G. 747.431** ✅ (coincide con el cierre del 10/12), Takenos **USD 0** ✅, **0 conciliaciones abiertas**, 7 borradores recurrentes pendientes (impactan al confirmarse).
+- Supuestos documentados: la transferencia SPI de G. 2.800.000 del 09/12 se asumió como pago de la cuota del préstamo Cooperativa Ypacaraí (G. 2.626.404 de capital + G. 173.596 de interés). Las transferencias sin destinatario identificado quedaron como gasto/ingreso sin categoría con el número de comprobante en las notas.
 - `npm run typecheck` ✅, `npm test` 46/46 ✅, `npm run build` ✅.
 
 ### Decisión del 18/11/2026: pausa de monetización
