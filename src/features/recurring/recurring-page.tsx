@@ -149,13 +149,20 @@ export function RecurringPage() {
   }
 
   const describeTarget = (rule: RecurringRule): string => {
-    if (rule.cardId) {
-      return cards.find((card) => card.id === rule.cardId)?.name ?? 'Tarjeta'
-    }
+    const card = rule.cardId ? cards.find((item) => item.id === rule.cardId)?.name : null
     const account = accounts.find((item) => item.id === rule.accountId)
     const toAccount = accounts.find((item) => item.id === rule.toAccountId)
-    if (toAccount) return `${account?.name ?? '—'} → ${toAccount.name}`
-    return account?.name ?? 'Sin cuenta'
+    const origin = card ?? account?.name ?? 'Sin cuenta'
+    return toAccount ? `${origin} → ${toAccount.name}` : origin
+  }
+
+  const describeSource = (rule: RecurringRule): string => {
+    if (rule.cardId) {
+      const card = cards.find((item) => item.id === rule.cardId)
+      return `Tarjeta · ${card?.name ?? 'Tarjeta'}`
+    }
+    const account = accounts.find((item) => item.id === rule.accountId)
+    return `Cuenta · ${account?.name ?? 'Sin cuenta'}`
   }
 
   return (
@@ -272,6 +279,10 @@ export function RecurringPage() {
                       <p className="font-medium text-foreground">
                         {formatDate(nextOccurrence(rule.nextRunAt, rule.frequency, rule.intervalDays))}
                       </p>
+                    </div>
+                    <div>
+                      <p>Origen</p>
+                      <p className="font-medium text-foreground">{describeSource(rule)}</p>
                     </div>
                     {rule.categoryId ? (
                       <div>
