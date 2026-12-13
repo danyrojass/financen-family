@@ -16,6 +16,23 @@ interface DialogProps {
   variant?: 'center' | 'sheet'
 }
 
+// Puede haber varios diálogos abiertos a la vez (detalle + confirmación). Se cuenta
+// cuántos hay y solo se libera el scroll al cerrar el último, sin importar el orden
+// en que se desmonten.
+let openDialogs = 0
+let previousOverflow = ''
+
+function lockScroll() {
+  if (openDialogs === 0) previousOverflow = document.body.style.overflow
+  openDialogs += 1
+  document.body.style.overflow = 'hidden'
+}
+
+function unlockScroll() {
+  openDialogs = Math.max(0, openDialogs - 1)
+  if (openDialogs === 0) document.body.style.overflow = previousOverflow
+}
+
 export function Dialog({
   open,
   onOpenChange,
@@ -34,11 +51,10 @@ export function Dialog({
       if (event.key === 'Escape') onOpenChange(false)
     }
     document.addEventListener('keydown', onKeyDown)
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    lockScroll()
     return () => {
       document.removeEventListener('keydown', onKeyDown)
-      document.body.style.overflow = previousOverflow
+      unlockScroll()
     }
   }, [open, onOpenChange])
 
