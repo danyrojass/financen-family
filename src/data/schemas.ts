@@ -79,9 +79,21 @@ export const transactionInputSchema = z
         }
         break
       case 'transfer':
-      case 'savings_contribution':
       case 'savings_withdrawal':
         if (!value.accountId) addIssue('Elegí la cuenta de origen', 'accountId')
+        if (!value.toAccountId) addIssue('Elegí la cuenta de destino', 'toAccountId')
+        if (value.accountId && value.accountId === value.toAccountId) {
+          addIssue('La cuenta de origen y destino deben ser distintas', 'toAccountId')
+        }
+        break
+      case 'savings_contribution':
+        // El aporte puede pagarse desde una cuenta o financiarse con la tarjeta.
+        if (!value.accountId && !value.cardId) {
+          addIssue('Elegí la cuenta o la tarjeta de origen', 'accountId')
+        }
+        if (value.accountId && value.cardId) {
+          addIssue('Elegí cuenta o tarjeta de origen, no ambas', 'cardId')
+        }
         if (!value.toAccountId) addIssue('Elegí la cuenta de destino', 'toAccountId')
         if (value.accountId && value.accountId === value.toAccountId) {
           addIssue('La cuenta de origen y destino deben ser distintas', 'toAccountId')

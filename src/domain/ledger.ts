@@ -156,9 +156,13 @@ export function computeAccountDeltas(
         add(tx.accountId, tx.amountMinor, tx.date)
         break
       case 'transfer':
-      case 'savings_contribution':
       case 'savings_withdrawal':
         add(tx.accountId, -tx.amountMinor, tx.date)
+        add(tx.toAccountId, destinationAmount, tx.date)
+        break
+      case 'savings_contribution':
+        // Si lo paga una tarjeta, no sale de una cuenta: sube la deuda y el ahorro.
+        if (!tx.cardId) add(tx.accountId, -tx.amountMinor, tx.date)
         add(tx.toAccountId, destinationAmount, tx.date)
         break
       case 'withdrawal':
@@ -214,6 +218,10 @@ export function computeCardStates(cards: Card[], transactions: Transaction[]): C
     if (!isCountedTransaction(tx)) continue
     switch (tx.type) {
       case 'expense':
+        if (tx.cardId) add(charged, tx.cardId, tx.amountMinor)
+        break
+      case 'savings_contribution':
+        // Aporte a ahorro pagado con tarjeta: se financia con deuda.
         if (tx.cardId) add(charged, tx.cardId, tx.amountMinor)
         break
       case 'withdrawal':

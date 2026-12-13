@@ -214,7 +214,7 @@ TRANSFER
   reporte: no es gasto ni ingreso
 
 SAVINGS_CONTRIBUTION
-  origen:  -amount
+  origen:  -amount (o tarjeta: +amount de deuda, sin debitar cuenta)
   destino: +toAmount
   reporte: ahorro (no consumo)
 
@@ -264,7 +264,7 @@ disponible = límite - deuda
 utilización = max(0, deuda) / límite
 ```
 
-Cargos incluyen gastos con tarjeta, avances (importe + comisión) y ajustes de tarjeta. Pagos incluyen `card_payment` e ingresos sobre tarjeta (reintegros).
+Cargos incluyen gastos con tarjeta, avances (importe + comisión), aportes a ahorro financiados con tarjeta y ajustes de tarjeta. Pagos incluyen `card_payment` e ingresos sobre tarjeta (reintegros).
 
 El resumen (`cardStatementRange`) calcula el período según el día de cierre y la fecha de vencimiento a partir del día de vencimiento configurado.
 

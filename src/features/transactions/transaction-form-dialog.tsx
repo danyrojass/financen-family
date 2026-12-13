@@ -247,7 +247,7 @@ export function TransactionFormDialog({
         ? selectedCard?.currency
         : form.type === 'card_payment'
           ? selectedAccount?.currency
-          : form.type === 'expense'
+          : form.type === 'expense' || form.type === 'savings_contribution'
             ? expenseSource === 'card'
               ? selectedCard?.currency
               : selectedAccount?.currency
@@ -279,16 +279,17 @@ export function TransactionFormDialog({
   const showAccountPaid =
     form.type === 'income' ||
     form.type === 'transfer' ||
-    form.type === 'savings_contribution' ||
     form.type === 'savings_withdrawal' ||
     form.type === 'card_payment' ||
     form.type === 'loan_payment' ||
     (form.type === 'expense' && expenseSource === 'account') ||
+    (form.type === 'savings_contribution' && expenseSource === 'account') ||
     form.type === 'adjustment'
   const showCard =
     form.type === 'card_payment' ||
     form.type === 'withdrawal' ||
     (form.type === 'expense' && expenseSource === 'card') ||
+    (form.type === 'savings_contribution' && expenseSource === 'card') ||
     form.type === 'adjustment'
   const showDestination =
     form.type === 'transfer' ||
@@ -394,12 +395,20 @@ export function TransactionFormDialog({
         showInstallments && Number(form.installments) > 1 ? Number(form.installments) : 1,
     }
 
-    if (form.type === 'expense' && expenseSource === 'card' && !form.cardId) {
-      setError('Elegí la tarjeta del gasto.')
+    if (
+      (form.type === 'expense' || form.type === 'savings_contribution') &&
+      expenseSource === 'card' &&
+      !form.cardId
+    ) {
+      setError('Elegí la tarjeta de origen.')
       return
     }
-    if (form.type === 'expense' && expenseSource === 'account' && !form.accountId) {
-      setError('Elegí la cuenta del gasto.')
+    if (
+      (form.type === 'expense' || form.type === 'savings_contribution') &&
+      expenseSource === 'account' &&
+      !form.accountId
+    ) {
+      setError(form.type === 'expense' ? 'Elegí la cuenta del gasto.' : 'Elegí la cuenta de origen.')
       return
     }
     if (form.type === 'adjustment' && !form.accountId && !form.cardId) {
@@ -589,7 +598,7 @@ export function TransactionFormDialog({
           </div>
         ) : null}
 
-        {!isEdit && form.type === 'expense' ? (
+        {!isEdit && (form.type === 'expense' || form.type === 'savings_contribution') ? (
           <div className="space-y-1.5">
             <Label>Medio de pago</Label>
             <div className="grid grid-cols-2 gap-2">

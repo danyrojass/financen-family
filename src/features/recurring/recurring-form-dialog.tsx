@@ -99,7 +99,9 @@ export function RecurringFormDialog({
 
   const needsAccount = ['expense', 'income'].includes(form.type) && Boolean(form.cardId) === false
   const showToAccount = ['transfer', 'savings_contribution'].includes(form.type)
-  const showCard = ['expense', 'card_payment'].includes(form.type) || form.type === 'income'
+  const showCard =
+    ['expense', 'card_payment', 'savings_contribution'].includes(form.type) ||
+    form.type === 'income'
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
@@ -133,11 +135,19 @@ export function RecurringFormDialog({
       }
     }
     if (form.type === 'transfer' || form.type === 'savings_contribution') {
-      if (!form.accountId || !form.toAccountId) {
-        setError('Elegí la cuenta de origen y la de destino.')
+      if (form.type === 'transfer' && !form.accountId) {
+        setError('Elegí la cuenta de origen.')
         return
       }
-      if (form.accountId === form.toAccountId) {
+      if (form.type === 'savings_contribution' && !form.accountId && !form.cardId) {
+        setError('Elegí la cuenta o la tarjeta de origen.')
+        return
+      }
+      if (!form.toAccountId) {
+        setError('Elegí la cuenta de destino.')
+        return
+      }
+      if (form.accountId && form.accountId === form.toAccountId) {
         setError('La cuenta de origen y destino deben ser distintas.')
         return
       }
@@ -317,11 +327,24 @@ export function RecurringFormDialog({
 
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <Label htmlFor="recurring-account">{needsAccount ? 'Cuenta' : 'Cuenta de pago'}</Label>
+            <Label htmlFor="recurring-account">
+              {form.type === 'savings_contribution'
+                ? 'Cuenta de origen'
+                : needsAccount
+                  ? 'Cuenta'
+                  : 'Cuenta de pago'}
+            </Label>
             <Select
               id="recurring-account"
               value={form.accountId}
-              onChange={(event) => patch({ accountId: event.target.value })}
+              onChange={(event) => {
+                const accountId = event.target.value
+                patch(
+                  form.type === 'savings_contribution' && accountId
+                    ? { accountId, cardId: '' }
+                    : { accountId },
+                )
+              }}
             >
               <option value="">Sin cuenta</option>
               {accounts.map((account) => (
@@ -337,7 +360,14 @@ export function RecurringFormDialog({
               <Select
                 id="recurring-card"
                 value={form.cardId}
-                onChange={(event) => patch({ cardId: event.target.value })}
+                onChange={(event) => {
+                  const cardId = event.target.value
+                  patch(
+                    form.type === 'savings_contribution' && cardId
+                      ? { cardId, accountId: '' }
+                      : { cardId },
+                  )
+                }}
               >
                 <option value="">Sin tarjeta</option>
                 {cards.map((card) => (

@@ -191,6 +191,31 @@ describe('tarjetas de credito', () => {
     expect(summary.expenseMinor).toBe(70_000)
     expect(cards[0]?.debtMinor).toBe(70_000)
   })
+
+  it('un aporte a ahorro pagado con tarjeta suma deuda y ahorro, no gasto', () => {
+    const card = makeCard({ id: 'caja-mutual', limitMinor: 3_000_000 })
+    const savings = makeAccount({
+      id: 'jubilacion',
+      type: 'savings',
+      initialBalanceMinor: 1_000_000,
+    })
+    const contribution = makeTransaction({
+      type: 'savings_contribution',
+      cardId: 'caja-mutual',
+      toAccountId: 'jubilacion',
+      amountMinor: 565_000,
+    })
+
+    const balances = computeAccountBalances([savings], [contribution], ctx)
+    const cards = computeCardStates([card], [contribution])
+    const summary = computeMonthSummary([contribution])
+
+    expect(balances[0]?.currentMinor).toBe(1_565_000)
+    expect(cards[0]?.debtMinor).toBe(565_000)
+    expect(cards[0]?.availableMinor).toBe(3_000_000 - 565_000)
+    expect(summary.savingsMinor).toBe(565_000)
+    expect(summary.expenseMinor).toBe(0)
+  })
 })
 
 describe('prestamos', () => {

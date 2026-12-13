@@ -1,6 +1,6 @@
 # Bitácora de conciliación y acceso (financen-family)
 
-Última actualización: 2026-12-10.
+Última actualización: 2026-12-13.
 
 Este archivo es el registro persistente de lo que ya se hizo y lo que queda pendiente.
 Si una tarea figure en **Pendiente**, no darla por cerrada hasta verificarla contra Firestore.
@@ -92,6 +92,12 @@ Si una tarea figure en **Pendiente**, no darla por cerrada hasta verificarla con
   - Seguro TC Sudameris G. 9.265, borrador del 30/11 (huérfano: su regla ya no existe); cargo real confirmado el 01/12.
 - Recordatorio de modelo: la deuda de tarjeta es un saldo corriente (cargos − pagos). Los pagos parciales se descuentan normalmente y no hace falta pagar dos veces el total del resumen; sí importa cubrir el mínimo y, para no pagar interés, el total del resumen antes del vencimiento. La deuda que muestra la app incluye cuotas futuras (Sudameris: G. 716.339 al 10/12), por lo que su "disponible" queda por debajo del real.
 - `npm run typecheck` ✅, `npm test` 46/46 ✅, `npm run build` ✅.
+
+### Aporte jubilación Caja Mutual pagado con la tarjeta (13/12/2026)
+
+- `scripts/fix-aporte-jubilacion-tarjeta-2026-12-13.cjs` (`--apply`, idempotente): la regla `rec_jubilacion_caja_mutual` (G. 565.000 mensuales, próximo 01/01/2027) pasa de debitar `acc_itau` a financiarse con `card_caja_mutual`. `accountId = null`, `cardId = card_caja_mutual`; la cuenta de destino sigue siendo `acc_jubilacion_caja_mutual`.
+- Modelo nuevo en la app: un **aporte a ahorro** (`savings_contribution`) ahora puede pagarse con tarjeta. Al confirmarse suma deuda en la tarjeta y ahorro en la cuenta destino, sin debitar ninguna cuenta; en informes sigue siendo ahorro, no gasto. Aplicado en `src/domain/ledger.ts`, `src/data/schemas.ts` y en los formularios de movimientos y recurrentes (selector Cuenta / Tarjeta de crédito).
+- Verificación: regla en Firestore con `cardId = card_caja_mutual` y `accountId = null`; segunda pasada del script sin cambios; `npm run typecheck` ✅, `npm test` 49/49 ✅.
 
 ### Decisión del 18/11/2026: pausa de monetización
 
