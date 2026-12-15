@@ -1,6 +1,6 @@
 # Bitácora de conciliación y acceso (financen-family)
 
-Última actualización: 2026-12-13.
+Última actualización: 2026-12-15.
 
 Este archivo es el registro persistente de lo que ya se hizo y lo que queda pendiente.
 Si una tarea figure en **Pendiente**, no darla por cerrada hasta verificarla contra Firestore.
@@ -98,6 +98,18 @@ Si una tarea figure en **Pendiente**, no darla por cerrada hasta verificarla con
 - `scripts/fix-aporte-jubilacion-tarjeta-2026-12-13.cjs` (`--apply`, idempotente): la regla `rec_jubilacion_caja_mutual` (G. 565.000 mensuales, próximo 01/01/2027) pasa de debitar `acc_itau` a financiarse con `card_caja_mutual`. `accountId = null`, `cardId = card_caja_mutual`; la cuenta de destino sigue siendo `acc_jubilacion_caja_mutual`.
 - Modelo nuevo en la app: un **aporte a ahorro** (`savings_contribution`) ahora puede pagarse con tarjeta. Al confirmarse suma deuda en la tarjeta y ahorro en la cuenta destino, sin debitar ninguna cuenta; en informes sigue siendo ahorro, no gasto. Aplicado en `src/domain/ledger.ts`, `src/data/schemas.ts` y en los formularios de movimientos y recurrentes (selector Cuenta / Tarjeta de crédito).
 - Verificación: regla en Firestore con `cardId = card_caja_mutual` y `accountId = null`; segunda pasada del script sin cambios; `npm run typecheck` ✅, `npm test` 49/49 ✅.
+
+### Cancelación del ahorro programado y movimientos Sudameris (14–15/12/2026)
+
+- Fuente de verdad: informe del usuario. No había movimientos cargados con esas fechas.
+- `scripts/reconcile-2026-12-14-15.cjs` (`--apply`, 24 operaciones, segunda pasada con 0 escrituras y verificación OK):
+  - **Ahorro programado Sudameris**: no existía regla recurrente, sino la cuenta `acc_ahorro_sudameris` con G. 3.400.000. Se registró un ajuste de **G. 116.709** (rendimiento/acumulado no contabilizado) y el rescate de **G. 3.516.709** hacia `acc_sudameris`. La cuenta quedó en G. 0 y se dio de baja lógica (`isActive = false`) por cancelación del programa.
+  - **Cuenta Sudameris**: rescate G. 3.516.709, retiro de efectivo **G. 300.000** (como transferencia a `acc_efectivo`, porque el tipo `withdrawal` de la app es avance de tarjeta), pago de la Mastercard **G. 2.677.380** y transferencia a Itaú **G. 540.025**. Saldo final **G. 0**, coincidente con el informe.
+  - **Tarjeta Mastercard Sudameris**: Amazon G. 164.647, carga de billetera Uber G. 60.000 y Personal/telecomunicaciones G. 390.800 (14/12); Biggie G. 82.230 (15/12). Deuda G. 2.354.385 y disponible **G. 3.645.615** (límite G. 6.000.000), exactamente lo informado.
+  - Se dio de baja lógica el borrador pendiente duplicado de Personal/Núcleo G. 420.710 del 01/12 (`cQcHB5QNFS7LJLXSxbUs`): el cargo real ya se contabilizó el 14/12 por G. 390.800.
+- Verificación contra Firestore: Sudameris **G. 0**, Ahorro programado **G. 0**, Efectivo **G. 310.000**, Itaú **G. 1.073.956**, TC Sudameris deuda **G. 2.354.385** / disponible **G. 3.645.615**, **0 conciliaciones abiertas** (7 en `resolved`).
+- Aclaración sobre Itaú: al cierre del 10/12 era G. 747.431, pero los cuatro gastos confirmados del 12/12 (Bolsas de Navidad, Don Vito, Koggi y Burger King) totalizan G. 213.500, por lo que al 14/12 el saldo previo era **G. 533.931**. Con la transferencia de G. 540.025 queda en G. 1.073.956 (no G. 1.287.456, que ignoraba esos gastos).
+- No se modificó código de la app: el cambio es exclusivamente de datos en Firestore.
 
 ### Decisión del 18/11/2026: pausa de monetización
 
