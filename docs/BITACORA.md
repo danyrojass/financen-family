@@ -99,6 +99,14 @@ Si una tarea figure en **Pendiente**, no darla por cerrada hasta verificarla con
 - Modelo nuevo en la app: un **aporte a ahorro** (`savings_contribution`) ahora puede pagarse con tarjeta. Al confirmarse suma deuda en la tarjeta y ahorro en la cuenta destino, sin debitar ninguna cuenta; en informes sigue siendo ahorro, no gasto. Aplicado en `src/domain/ledger.ts`, `src/data/schemas.ts` y en los formularios de movimientos y recurrentes (selector Cuenta / Tarjeta de crédito).
 - Verificación: regla en Firestore con `cardId = card_caja_mutual` y `accountId = null`; segunda pasada del script sin cambios; `npm run typecheck` ✅, `npm test` 49/49 ✅.
 
+### Movimientos 16/12/2026 (Efectivo, Itaú, Mango, Ontop/Takenos)
+
+- Efectivo: desayuno G. 10.000 + Bolt G. 40.000 (pagados en efectivo). Saldo final G. 260.000 (`acc_efectivo`: init 100.000 + delta 160.000).
+- Itaú: ayuda Baby Shower Selene G. 150.000, gimnasio (1 día) G. 20.000, transferencia a Mango (Tu Financiera) G. 40.000, y ajuste de conciliación **−G. 54.000** para cerrar en **G. 809.956** (saldo calculado previo 863.956). `scripts/reconcile-2026-12-16-v2.cjs` (`--apply`) + `scripts/fix-ontop-2026-12-16.cjs` (`--apply`).
+- Nueva cuenta `acc_mango_tu_financiera` (Mango / Tu Financiera, banco PYG, incluye en disponible). Ajuste inicial G. 250.000 + transferencia desde Itaú G. 40.000 = **G. 290.000** (para peluquería/tatuaje).
+- Ontop→Takenos (16/12): comisión por omisión **USD 2.00** (`tx_2026-12-16_ontop_comision_omision_v2`) y transferencia neta **USD 66.99** (`tx_2026-12-16_ontop_takenos_6699`). Ontop queda en **USD 0**, Takenos en **USD 66.99** (minor 6.699).
+- Idesa Inmobiliaria del Este: el usuario indicó que canceló el ahorro/recurrente asociado y que en algún momento le transferirán **G. 2.450.000** a Itaú. No había entidad/cargo en Firestore; se documenta sin crear movimientos hasta que se acredite la transferencia.
+
 ### Cancelación del ahorro programado y movimientos Sudameris (14–15/12/2026)
 
 - Fuente de verdad: informe del usuario. No había movimientos cargados con esas fechas.
